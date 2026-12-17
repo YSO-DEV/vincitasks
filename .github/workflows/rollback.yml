@@ -6,8 +6,7 @@ on:
         description: "Version à restaurer (ex. 1.0.0)"
         required: true
         type: string
-permissions:
-  contents: read
+permissions: {}
 jobs:
   rollback:
     name: Retour arrière production
@@ -17,14 +16,16 @@ jobs:
       contents: read
       packages: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
       - name: Valider la version demandée
         env:
           VERSION: ${{ inputs.version }}
         run: |
           [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Version invalide : $VERSION (attendu : 1.2.3)"; exit 1; }
           echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}:${VERSION}" >> "$GITHUB_ENV"
-      - uses: docker/login-action@v3
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
