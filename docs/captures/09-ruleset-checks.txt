@@ -1,0 +1,5 @@
+$ bash -c gh api repos/YSO-DEV/vincitasks/rulesets --jq '.[0].id' | xargs -I{} gh api repos/YSO-DEV/vincitasks/rulesets/{} --jq '.rules[]|[.type, (.parameters.required_status_checks//[]|map(.context)|join(", "))]|@tsv'
+deletion	
+non_fast_forward	
+pull_request	
+required_status_checks	Lint (ruff), Tests (Python 3.11), Tests (Python 3.12)

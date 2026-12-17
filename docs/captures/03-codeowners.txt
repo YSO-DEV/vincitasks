@@ -1,0 +1,3 @@
+$ cat .github/CODEOWNERS
+*                     @YSO-DEV
+/.github/workflows/   @YSO-DEV
