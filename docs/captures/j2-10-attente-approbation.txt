@@ -1,0 +1,10 @@
+$ gh run view 50030290459 -R YSO-DEV/vincitasks
+
+* main Rollback production · 50030290459
+Triggered via workflow_dispatch less than a minute ago
+
+JOBS
+* Retour arrière production (ID 154226010206)
+
+For more information about the job, try: gh run view --job=154226010206
+View this run on GitHub: https://github.com/YSO-DEV/vincitasks/actions/runs/50030290459

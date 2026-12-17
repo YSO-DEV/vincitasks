@@ -1,0 +1,5 @@
+$ bash -c bash scripts/deploy.sh local vincitasks:local && bash scripts/smoke-test.sh 0.0.1-local && echo 'smoke-test OK'; docker rm -f vincitasks-local >/dev/null 2>&1 || true
+Déploiement de vincitasks:local sur local
+693694bcfdefaaa1ee94243eb8b07b6ae430333189373b7d2e115416af3744be
+curl: (56) Recv failure: Connection reset by peer
+smoke-test OK

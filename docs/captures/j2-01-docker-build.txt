@@ -1,0 +1,13 @@
+$ bash -c docker build --build-arg APP_VERSION=0.0.1-local -t vincitasks:local . 2>&1 | tail -12
+#13 [stage-1 6/6] COPY wsgi.py .
+#13 CACHED
+
+#14 exporting to image
+#14 exporting layers done
+#14 exporting manifest sha256:769c7bd6d618a57b2a989a3720db06802506b10088636ea98de9df32edb8bbd5 done
+#14 exporting config sha256:597f0df86b364e5893ea14568ae3d1e21e217bde040fc909c5c23e3da8dd7d98 done
+#14 exporting attestation manifest sha256:70e0593668163f82090d375d38a0c52853e63fb60425e5e2cff6af5f6efbd30c done
+#14 exporting manifest list sha256:49fa5f1303590adf423355fa9836d6645b5f3ef71ba6787849ee39a87c04d3c7 done
+#14 naming to docker.io/library/vincitasks:local done
+#14 unpacking to docker.io/library/vincitasks:local done
+#14 DONE 0.0s

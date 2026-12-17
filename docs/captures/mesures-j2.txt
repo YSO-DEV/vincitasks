@@ -1,0 +1,8 @@
+taille_slim=222 Mo
+taille_complete=1642 Mo
+taille_slim=222 Mo
+taille_complete=1642 Mo
+digest_1_0_0=sha256:773584a6c41d179f80182a92d3f6cadbb43488a70c4c26a4e6f6d25bc4eb674b
+heure_decision=11:20:44
+heure_smoke_ok=11:21:30
+temps_restauration_s=46

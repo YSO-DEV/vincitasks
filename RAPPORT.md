@@ -53,7 +53,45 @@ Temps écoulé entre le push et la connaissance de l'échec : **28 s**. Cette du
 - L'étape `concurrency` est ajoutée en dernier pour ne pas annuler les exécutions mesurées.
 
 ## Jour 2 – Build, versionnement et déploiement continu
+<!-- j2:all -->
 
+### Dockerfile
+Multi-stage (étape `build` : dépendances dans `/install`, image finale : seulement ce résultat), base `python:3.12-slim`, utilisateur non root UID 10001, gunicorn sur le port 8000, argument `APP_VERSION` recopié dans l'environnement, base SQLite dans `/tmp`, `HEALTHCHECK` sur `/health`. `requirements.txt` est copié et installé avant le code pour profiter du cache des couches.
+
+![Build de l'image](docs/captures/j2-01-docker-build.png)![Test local : /health et uid=10001](docs/captures/j2-02-docker-run.png)
+### Tailles d'image
+
+| Image | Taille |
+|---|---|
+| `python:3.12-slim` (multi-stage) | 222 Mo |
+| `python:3.12` (image complète) | 1642 Mo |
+
+![docker images](docs/captures/j2-03-tailles-images.png)
+### Tag et digest
+Digest de l'image 1.0.0 : `sha256:773584a6c41d179f80182a92d3f6cadbb43488a70c4c26a4e6f6d25bc4eb674b`
+
+Un tag (`1.0.0`) est une étiquette modifiable : on peut la déplacer vers une autre image, donc elle ne garantit pas le contenu. Un digest (`sha256:...`) est l'empreinte du contenu de l'image : il est immuable, d'où le déploiement par digest.
+
+### Publication, environnements et permissions
+Le job `image` n'a que `contents: read` et `packages: write` ; les jobs de déploiement `contents: read` et `packages: read` ; le job `release` `contents: write`. Aucun secret en clair : authentification GHCR par `GITHUB_TOKEN`. Tags publiés : `sha-xxxxxxx` et semver, avec cache de build `type=gha`.
+
+![Environnements recette et production](docs/captures/j2-05-environnements.png)
+- **recette** : aucune règle, branches autorisées `main` et tags `v*`.
+- **production** : relecteur obligatoire (`YSO-DEV`), auto-approbation interdite en binôme, mêmes branches autorisées.
+
+### Processus complet
+![Attente d'approbation de la production](docs/captures/j2-07-attente-approbation.png)![Page du run en attente](docs/captures/j2-07-attente-approbation-web.png)![Résumé du déploiement](docs/captures/j2-07-resume-web.png)
+### Release v1.1.0
+![Release v1.1.0](docs/captures/j2-09-release.png)
+La v1.1.0 est un incrément **mineur** (semver : `MAJOR.MINOR.PATCH`) : elle ajoute des fonctionnalités rétrocompatibles (le champ `priority` est optionnel, valeur par défaut `normale`, les clients existants ne cassent pas) sans changement incompatible (qui imposerait une version majeure) et ce n'est pas un simple correctif (patch).
+
+### Retour arrière : incident sur la 1.1.0
+- Heure de la décision : 11:20:44
+- Heure du test de fumée réussi : 11:21:30
+- **Temps de restauration mesuré : 46 s** (dont l'attente de l'approbation en production).
+
+![Rollback : attente d'approbation](docs/captures/j2-10-attente-approbation.png)![Rollback : résultat](docs/captures/j2-10-resultat.png)
+Deux idées pour le réduire : (1) prévenir l'approbateur d'astreinte automatiquement (notification dès le lancement) ou prévoir un relecteur de secours, car l'approbation humaine est la part principale du délai ; (2) ne pas reconstruire ni retirer l'image : tirer une image déjà vérifiée et préchauffer le cache, et lancer le rollback en un clic depuis un runbook.
 ## Jour 3 – Sécurité dans le pipeline (secrets, SAST, SCA)
 
 ## Jour 4 – DAST, non-régression, performance du pipeline

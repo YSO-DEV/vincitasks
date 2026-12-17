@@ -1,0 +1,9 @@
+$ bash -c gh api repos/YSO-DEV/vincitasks/environments --jq '.environments[]|[.name,(.protection_rules|map(.type)|join(","))]|@tsv'; for e in recette production; do echo "-- $e"; gh api repos/YSO-DEV/vincitasks/environments/$e/deployment-branch-policies --jq '.branch_policies[]|[.type,.name]|@tsv'; done
+production	required_reviewers,branch_policy
+recette	branch_policy
+-- recette
+branch	main
+tag	v*
+-- production
+branch	main
+tag	v*
