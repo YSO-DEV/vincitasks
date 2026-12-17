@@ -26,3 +26,14 @@ python wsgi.py                   # API sur http://localhost:8000
 | POST | /tasks/<id>/done | Marque une tâche comme terminée |
 | GET | /tasks/search?q= | Recherche par titre |
 | POST | /tasks/import | Import YAML d'une liste de titres |
+
+## Champ priorité
+
+`POST /tasks` accepte `"priority"` (`basse`, `normale` ou `haute`, défaut `normale`) ; toute autre valeur renvoie 400.
+
+## Conteneur
+
+    docker build --build-arg APP_VERSION=0.0.1-local -t vincitasks:local .
+    docker run -d -p 8000:8000 vincitasks:local     # API sur http://localhost:8000
+
+Les images sont publiées sur `ghcr.io` (tags `sha-xxxxxxx` et `X.Y.Z`) ; la production se restaure avec le workflow **Rollback production**.
