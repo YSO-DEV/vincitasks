@@ -1,0 +1,4 @@
+$ bash -c gh pr checks 5 -R YSO-DEV/vincitasks || true
+Tests (Python 3.11)	fail	11s	https://github.com/YSO-DEV/vincitasks/actions/runs/50026812845/job/154214177972	
+Tests (Python 3.12)	fail	10s	https://github.com/YSO-DEV/vincitasks/actions/runs/50026812845/job/154214177938	
+Lint (ruff)	pass	11s	https://github.com/YSO-DEV/vincitasks/actions/runs/50026812845/job/154214046122	

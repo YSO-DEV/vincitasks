@@ -1,0 +1,4 @@
+$ bash -c gh api repos/YSO-DEV/vincitasks/rulesets --jq '.[]|[.name,.target,.enforcement]|@tsv'; echo; gh ruleset list --repo YSO-DEV/vincitasks
+Protection de main	branch	active
+
+29791950	Protection de main	YSO-DEV/vincitasks (repo)	active	3

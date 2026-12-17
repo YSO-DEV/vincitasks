@@ -1,0 +1,9 @@
+$ pytest
+============================= test session starts ==============================
+platform darwin -- Python 3.12.16, pytest-8.3.3, pluggy-1.7.0
+rootdir: /Users/yann/Desktop/vincitasks
+collected 6 items
+
+tests/test_tasks.py ......                                               [100%]
+
+============================== 6 passed in 0.02s ===============================

@@ -1,0 +1,7 @@
+$ bash -c gh run view 50025163690 -R YSO-DEV/vincitasks --log-failed | grep -E 'AssertionError|assert |FAILED|failed|passed' | head -12
+test	Run pytest --junitxml=rapport-tests.xml	2026-12-17T09:52:49.0955997Z         assert resp.status_code == 200
+test	Run pytest --junitxml=rapport-tests.xml	2026-12-17T09:52:49.0956846Z >       assert resp.get_json()["status"] == "ko"
+test	Run pytest --junitxml=rapport-tests.xml	2026-12-17T09:52:49.0957299Z E       AssertionError: assert 'ok' == 'ko'
+test	Run pytest --junitxml=rapport-tests.xml	2026-12-17T09:52:49.0958819Z tests/test_tasks.py:4: AssertionError
+test	Run pytest --junitxml=rapport-tests.xml	2026-12-17T09:52:49.0960617Z FAILED tests/test_tasks.py::test_health - AssertionError: assert 'ok' == 'ko'
+test	Run pytest --junitxml=rapport-tests.xml	2026-12-17T09:52:49.0962102Z ========================= 1 failed, 8 passed in 0.11s ==========================
