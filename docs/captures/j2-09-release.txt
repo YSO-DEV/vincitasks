@@ -1,0 +1,17 @@
+$ gh release view v1.1.0 -R YSO-DEV/vincitasks
+title:	v1.1.0
+tag:	v1.1.0
+draft:	false
+prerelease:	false
+immutable:	false
+author:	github-actions[bot]
+created:	2026-12-17T10:18:15Z
+published:	2026-12-17T10:19:51Z
+url:	https://github.com/YSO-DEV/vincitasks/releases/tag/v1.1.0
+--
+## What's Changed
+* feat: déploiement continu en recette et production by @YSO-DEV in https://github.com/YSO-DEV/vincitasks/pull/8
+* feat: release automatique et workflow de retour arrière by @YSO-DEV in https://github.com/YSO-DEV/vincitasks/pull/9
+
+
+**Full Changelog**: https://github.com/YSO-DEV/vincitasks/compare/v1.0.0...v1.1.0

@@ -1,0 +1,5 @@
+$ bash -c curl -sS http://localhost:8000/health; echo; docker exec vt id; docker inspect --format 'healthcheck: {{.Config.Healthcheck.Test}}' vt
+{"status":"ok","version":"0.0.1-local"}
+
+uid=10001(vincitasks) gid=999(vincitasks) groups=999(vincitasks)
+healthcheck: [CMD-SHELL python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)" || exit 1]
