@@ -1,0 +1,15 @@
+$ bash -c echo ghcr.io/yso-dev/vincitasks:1.0.0; echo sha256:773584a6c41d179f80182a92d3f6cadbb43488a70c4c26a4e6f6d25bc4eb674b; docker manifest inspect ghcr.io/yso-dev/vincitasks:1.0.0 2>&1 | head -12 || true
+ghcr.io/yso-dev/vincitasks:1.0.0
+sha256:773584a6c41d179f80182a92d3f6cadbb43488a70c4c26a4e6f6d25bc4eb674b
+{
+   "schemaVersion": 2,
+   "mediaType": "application/vnd.oci.image.index.v1+json",
+   "manifests": [
+      {
+         "mediaType": "application/vnd.oci.image.manifest.v1+json",
+         "size": 2000,
+         "digest": "sha256:dc8700e78493e41e4c1267bddea36fee87ce01a2b41d949c39f8bf49ddc4bb9f",
+         "platform": {
+            "architecture": "amd64",
+            "os": "linux"
+         }

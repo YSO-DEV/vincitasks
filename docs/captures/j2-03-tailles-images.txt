@@ -1,0 +1,4 @@
+$ docker images vincitasks --format table {{.Repository}}:{{.Tag}}\t{{.Size}}
+REPOSITORY:TAG     SIZE
+vincitasks:full    1.64GB
+vincitasks:local   222MB
