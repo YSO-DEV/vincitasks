@@ -1,0 +1,40 @@
+name: Rollback production
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version à restaurer (ex. 1.0.0)"
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  rollback:
+    name: Retour arrière production
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Valider la version demandée
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Version invalide : $VERSION (attendu : 1.2.3)"; exit 1; }
+          echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}:${VERSION}" >> "$GITHUB_ENV"
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Vérifier que l'image existe
+        run: |
+          docker manifest inspect "$IMAGE" >/dev/null || { echo "::error::Image introuvable - $IMAGE"; exit 1; }
+      - name: Déployer la version demandée
+        run: bash scripts/deploy.sh production "$IMAGE"
+      - name: Test de fumée
+        env:
+          VERSION: ${{ inputs.version }}
+        run: bash scripts/smoke-test.sh "$VERSION"
