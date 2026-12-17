@@ -33,6 +33,8 @@ jobs:
         run: |
           docker manifest inspect "$IMAGE" >/dev/null || { echo "::error::Image introuvable - $IMAGE"; exit 1; }
       - name: Déployer la version demandée
+        env:
+          SECRET_KEY: ${{ secrets.SECRET_KEY }}
         run: bash scripts/deploy.sh production "$IMAGE"
       - name: Test de fumée
         env:
