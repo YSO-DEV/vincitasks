@@ -1,0 +1,8 @@
+premier_job_total_s=9
+premier_pip_install_s=4
+delai_detection_echec_s=28
+pip_sans_cache_s=3
+pip_cache_1er_passage_s=3
+pip_cache_2e_passage_s=3
+job_test_312_avec_cache_s=13
+blocage_prouve=BLOCKED
