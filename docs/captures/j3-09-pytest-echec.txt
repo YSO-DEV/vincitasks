@@ -1,0 +1,83 @@
+$ python -m pytest -q tests/test_security.py
+F.F.FFF.                                                                 [100%]
+=================================== FAILURES ===================================
+_________________ test_recherche_injection_sql_ne_renvoie_rien _________________
+
+client = <FlaskClient <Flask 'app'>>
+
+    def test_recherche_injection_sql_ne_renvoie_rien(client):
+        client.post("/tasks", json={"title": "Alpha"})
+        client.post("/tasks", json={"title": "Bravo"})
+        resp = client.get("/tasks/search", query_string={"q": "' OR '1'='1"})
+        assert resp.status_code == 200
+>       assert resp.get_json() == []
+E       AssertionError: assert [{'done': Fal...le': 'Bravo'}] == []
+E         
+E         Left contains 2 more items, first extra item: {'done': False, 'id': 1, 'priority': 'normale', 'title': 'Alpha'}
+E         Use -v to get more diff
+
+tests/test_security.py:14: AssertionError
+_____________________ test_import_yaml_objet_python_refuse _____________________
+
+client = <FlaskClient <Flask 'app'>>
+tmp_path = PosixPath('/private/var/folders/ky/31xnylls1hz02zw_rkt4rt240000gn/T/pytest-of-yann/pytest-24/test_import_yaml_objet_python_0')
+
+    def test_import_yaml_objet_python_refuse(client, tmp_path):
+        temoin = tmp_path / "execute"
+        charge = f'!!python/object/apply:os.system ["touch {temoin}"]'
+        resp = client.post("/tasks/import", data=charge)
+>       assert resp.status_code == 400
+E       assert 201 == 400
+E        +  where 201 = <WrapperTestResponse streamed [201 CREATED]>.status_code
+
+tests/test_security.py:28: AssertionError
+______________________ test_import_yaml_non_liste_refuse _______________________
+
+client = <FlaskClient <Flask 'app'>>
+
+    def test_import_yaml_non_liste_refuse(client):
+>       assert client.post("/tasks/import", data="a: 1\n").status_code == 400
+E       AssertionError: assert 201 == 400
+E        +  where 201 = <WrapperTestResponse streamed [201 CREATED]>.status_code
+E        +    where <WrapperTestResponse streamed [201 CREATED]> = post('/tasks/import', data='a: 1\n')
+E        +      where post = <FlaskClient <Flask 'app'>>.post
+
+tests/test_security.py:39: AssertionError
+_________________________ test_serveur_dev_sans_debug __________________________
+
+    def test_serveur_dev_sans_debug():
+        for appel in _appel_run():
+            for mot in appel.keywords:
+                if mot.arg == "debug":
+>                   assert not (isinstance(mot.value, ast.Constant) and mot.value.value is True)
+E                   AssertionError: assert not (True and True is True)
+E                    +  where True = isinstance(Constant(value=True, kind=None), <class 'ast.Constant'>)
+E                    +    where Constant(value=True, kind=None) = keyword(arg='debug', value=Constant(value=True, kind=None)).value
+E                    +    and   <class 'ast.Constant'> = ast.Constant
+E                    +  and   True = Constant(value=True, kind=None).value
+E                    +    where Constant(value=True, kind=None) = keyword(arg='debug', value=Constant(value=True, kind=None)).value
+
+tests/test_security.py:55: AssertionError
+________________ test_serveur_dev_pas_sur_toutes_les_interfaces ________________
+
+    def test_serveur_dev_pas_sur_toutes_les_interfaces():
+        for appel in _appel_run():
+            for mot in appel.keywords:
+                if mot.arg == "host":
+>                   assert not (isinstance(mot.value, ast.Constant) and mot.value.value == "0.0.0.0")
+E                   AssertionError: assert not (True and '0.0.0.0' == '0.0.0.0'
+E                    +  where True = isinstance(Constant(value='0.0.0.0', kind=None), <class 'ast.Constant'>)
+E                    +    where Constant(value='0.0.0.0', kind=None) = keyword(arg='host', value=Constant(value='0.0.0.0', kind=None)).value
+E                    +    and   <class 'ast.Constant'> = ast.Constant
+E                     
+E                       0.0.0.0)
+
+tests/test_security.py:62: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_security.py::test_recherche_injection_sql_ne_renvoie_rien
+FAILED tests/test_security.py::test_import_yaml_objet_python_refuse - assert ...
+FAILED tests/test_security.py::test_import_yaml_non_liste_refuse - AssertionE...
+FAILED tests/test_security.py::test_serveur_dev_sans_debug - AssertionError: ...
+FAILED tests/test_security.py::test_serveur_dev_pas_sur_toutes_les_interfaces
+5 failed, 3 passed in 0.04s
+(code de sortie : 1)

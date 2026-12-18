@@ -1,0 +1,18 @@
+$ gitleaks git -v --redact --no-banner
+Finding:     STORAGE_SECRET_ACCESS_KEY = "REDACTED"
+Secret:      REDACTED
+RuleID:      generic-api-key
+Entropy:     5.131556
+File:        app/config.py
+Line:        10
+Commit:      b609be9b97f8f5b5701e780eaf913eefd8dcff16
+Author:      YSO-DEV
+Email:       215029063+YSO-DEV@users.noreply.github.com
+Date:        2026-12-17T09:11:56Z
+Fingerprint: b609be9b97f8f5b5701e780eaf913eefd8dcff16:app/config.py:generic-api-key:10
+Link:        https://github.com/YSO-DEV/vincitasks/blob/b609be9b97f8f5b5701e780eaf913eefd8dcff16/app/config.py#L10
+
+11:52PM INF 30 commits scanned.
+11:52PM INF scanned ~71731 bytes (71.73 KB) in 89.7ms
+11:52PM WRN leaks found: 1
+(code de sortie : 1)

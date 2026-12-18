@@ -1,0 +1,2 @@
+$ gh api repos/YSO-DEV/vincitasks/rulesets/29791950 --jq {enforcement, bypass_actors, checks: [.rules[]|select(.type=="required_status_checks")|.parameters.required_status_checks[].context]}
+{"bypass_actors":[],"checks":["Lint (ruff)","Tests (Python 3.11)","Tests (Python 3.12)","Secrets (gitleaks)","Bandit","SCA (pip-audit + Trivy)","Image (Trivy + SBOM)"],"enforcement":"active"}

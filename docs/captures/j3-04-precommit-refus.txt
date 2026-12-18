@@ -1,0 +1,27 @@
+$ git commit -m test: faux jeton
+[WARNING] Unstaged files detected.
+[INFO] Stashing unstaged files to /Users/yann/.cache/pre-commit/patch1797548002-54879.
+Detect hardcoded secrets.................................................Failed
+- hook id: gitleaks
+- exit code: 1
+
+○
+    │╲
+    │ ○
+    ○ ░
+    ░    gitleaks
+
+Finding:     GITHUB_TOKEN=REDACTED
+Secret:      REDACTED
+RuleID:      github-pat
+Entropy:     4.715312
+File:        faux-jeton.txt
+Line:        1
+Fingerprint: faux-jeton.txt:github-pat:1
+
+11:53PM INF 0 commits scanned.
+11:53PM INF scanned ~54 bytes (54 bytes) in 16.1ms
+11:53PM WRN leaks found: 1
+
+[INFO] Restored changes from /Users/yann/.cache/pre-commit/patch1797548002-54879.
+(code de sortie : 1)
