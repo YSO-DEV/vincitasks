@@ -1,2 +1,12 @@
-# Exceptions Trivy (règle R8 : justifiée, validée par le RSSI, 30 jours maximum)
-# Aucune pour le moment.
+# Exceptions Trivy - règle R8 de la PSSI :
+# justifiée, validée par le RSSI, durée maximale 30 jours (date d'expiration obligatoire).
+#
+# Aucune vulnérabilité corrigible ne reste ouverte : aucune exception active.
+# Exemple fictif du format (volontairement commenté, l'identifiant n'existe pas) :
+#
+#   # Identifiant    : CVE-0000-00000 (fictif)
+#   # Justification  : composant présent dans l'image mais code jamais appelé ; correctif amont attendu
+#   # Validé par     : RSSI (exemple)
+#   # Créée le       : 2026-12-18
+#   # Expire le      : 2027-01-16 (30 jours maximum)
+#   CVE-0000-00000 exp:2027-01-16
