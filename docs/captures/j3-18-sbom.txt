@@ -1,0 +1,3 @@
+$ gh api repos/YSO-DEV/vincitasks/actions/runs/50271071051/artifacts --jq .artifacts[]|{name,size_in_bytes,expires_at}
+{"expires_at":"2027-03-18T09:56:49Z","name":"gitleaks-results.sarif","size_in_bytes":6772}
+{"expires_at":"2027-03-18T09:56:49Z","name":"sbom-cyclonedx","size_in_bytes":13249}

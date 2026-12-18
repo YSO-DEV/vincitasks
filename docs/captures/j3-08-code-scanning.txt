@@ -1,0 +1,7 @@
+$ bash -c gh api "repos/YSO-DEV/vincitasks/code-scanning/alerts?state=open&per_page=50" --jq ".[]|[\"#\(.number)\",.rule.severity,.most_recent_instance.location.path+\":\"+(.most_recent_instance.location.start_line|tostring),.rule.id]|@tsv"
+#6	warning	wsgi.py:6	python.flask.security.audit.app-run-param-config.avoid_app_run_with_bad_host
+#5	error	app/routes.py:77	python.lang.security.deserialization.avoid-pyyaml-load.avoid-pyyaml-load
+#4	error	app/routes.py:69	python.flask.security.injection.tainted-sql-string.tainted-sql-string
+#3	warning	.github/dependabot.yml:11	package_managers.dependabot.dependabot-missing-cooldown.dependabot-missing-cooldown
+#2	warning	.github/dependabot.yml:7	package_managers.dependabot.dependabot-missing-cooldown.dependabot-missing-cooldown
+#1	warning	.github/dependabot.yml:3	package_managers.dependabot.dependabot-missing-cooldown.dependabot-missing-cooldown

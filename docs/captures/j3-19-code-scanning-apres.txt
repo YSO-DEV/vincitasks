@@ -1,0 +1,7 @@
+$ gh api repos/YSO-DEV/vincitasks/code-scanning/alerts?per_page=50 --jq .[]|[("#"+(.number|tostring)),.state,.rule.id,.most_recent_instance.location.path]|@tsv
+#6	fixed	python.flask.security.audit.app-run-param-config.avoid_app_run_with_bad_host	wsgi.py
+#5	fixed	python.lang.security.deserialization.avoid-pyyaml-load.avoid-pyyaml-load	app/routes.py
+#4	fixed	python.flask.security.injection.tainted-sql-string.tainted-sql-string	app/routes.py
+#3	fixed	package_managers.dependabot.dependabot-missing-cooldown.dependabot-missing-cooldown	.github/dependabot.yml
+#2	fixed	package_managers.dependabot.dependabot-missing-cooldown.dependabot-missing-cooldown	.github/dependabot.yml
+#1	fixed	package_managers.dependabot.dependabot-missing-cooldown.dependabot-missing-cooldown	.github/dependabot.yml
