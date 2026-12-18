@@ -11,6 +11,10 @@ ENV APP_VERSION=${APP_VERSION} \
     VINCITASKS_DB=/tmp/vincitasks.db \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
+# Correctifs de sécurité de l'image de base (CVE corrigées par Debian)
+RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/*
 RUN useradd --system --uid 10001 --no-create-home --shell /usr/sbin/nologin vincitasks
 COPY --from=build /install /usr/local
 WORKDIR /app
