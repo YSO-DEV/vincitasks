@@ -7,19 +7,17 @@ Dépôt : https://github.com/YSO-DEV/vincitasks
 
 ### Règles activées et justification
 
-| Règle | Risque couvert |
-|---|---|
-| Cible : branche par défaut `main`, statut Active | Les règles s'appliquent à la branche de production et sont réellement appliquées. |
-| Restrict deletions | Empêche la suppression accidentelle ou malveillante de `main` et de son historique. |
-| Block force pushes | Empêche de réécrire l'historique et d'effacer la trace d'un changement. |
-| Require a pull request before merging | Plus de code poussé sans revue ni test (cause des deux incidents du mois dernier). |
-| Approbations requises : 0 (travail seul : GitHub interdit d'approuver sa propre PR, relecture par commentaire) | Un second regard avant toute fusion. |
-| Dismiss stale approvals | Une approbation ne couvre pas du code ajouté après coup. |
-| Require review from Code Owners | La personne responsable du fichier doit relire (sans objet seul). |
-| Require conversation resolution | Aucun commentaire de relecture ne reste ignoré. |
-| Bypass list vide | Personne, administrateur compris, ne contourne les règles. |
-| Require status checks (`Lint (ruff)`, `Tests (Python 3.11)`, `Tests (Python 3.12)`) | Aucune fusion si le lint ou les tests échouent : le pipeline devient obligatoire. |
-| Require branches to be up to date | Le code est testé avec la dernière version de `main`, pas avec une base périmée. |
+- **Cible : branche par défaut `main`, statut Active** — Risque couvert : Les règles s'appliquent à la branche de production et sont réellement appliquées.
+- **Restrict deletions** — Risque couvert : Empêche la suppression accidentelle ou malveillante de `main` et de son historique.
+- **Block force pushes** — Risque couvert : Empêche de réécrire l'historique et d'effacer la trace d'un changement.
+- **Require a pull request before merging** — Risque couvert : Plus de code poussé sans revue ni test (cause des deux incidents du mois dernier).
+- **Approbations requises : 0 (travail seul : GitHub interdit d'approuver sa propre PR, relecture par commentaire)** — Risque couvert : Un second regard avant toute fusion.
+- **Dismiss stale approvals** — Risque couvert : Une approbation ne couvre pas du code ajouté après coup.
+- **Require review from Code Owners** — Risque couvert : La personne responsable du fichier doit relire (sans objet seul).
+- **Require conversation resolution** — Risque couvert : Aucun commentaire de relecture ne reste ignoré.
+- **Bypass list vide** — Risque couvert : Personne, administrateur compris, ne contourne les règles.
+- **Require status checks (`Lint (ruff)`, `Tests (Python 3.11)`, `Tests (Python 3.12)`)** — Risque couvert : Aucune fusion si le lint ou les tests échouent : le pipeline devient obligatoire.
+- **Require branches to be up to date** — Risque couvert : Le code est testé avec la dernière version de `main`, pas avec une base périmée.
 
 ### Preuve du refus de push direct
 ![Push direct refusé sur main](docs/captures/05-push-refuse.png)
@@ -30,14 +28,12 @@ Branche `feat/priorite-taches`, commits conventionnels (`feat: ajout du champ pr
 
 ### Durées du pipeline
 
-| Mesure | Valeur (secondes) |
-|---|---|
-| Durée totale du job (premier pipeline) | 9 |
-| Étape `pip install` (premier pipeline) | 4 |
-| `pip install` sans cache (job Python 3.12, étape 10) | 3 |
-| `pip install` avec cache, premier passage | 3 |
-| `pip install` avec cache, second passage | 3 |
-| Durée du job Python 3.12 avec cache chaud | 13 |
+- **Durée totale du job (premier pipeline)** — Valeur (secondes) : 9
+- **Étape `pip install` (premier pipeline)** — Valeur (secondes) : 4
+- **`pip install` sans cache (job Python 3.12, étape 10)** — Valeur (secondes) : 3
+- **`pip install` avec cache, premier passage** — Valeur (secondes) : 3
+- **`pip install` avec cache, second passage** — Valeur (secondes) : 3
+- **Durée du job Python 3.12 avec cache chaud** — Valeur (secondes) : 13
 
 Le premier passage avec cache remplit le cache (aucun gain) ; le second le restaure, d'où la baisse de l'étape `pip install`.
 
@@ -61,10 +57,8 @@ Multi-stage (étape `build` : dépendances dans `/install`, image finale : seule
 ![Build de l'image](docs/captures/j2-01-docker-build.png)![Test local : /health et uid=10001](docs/captures/j2-02-docker-run.png)
 ### Tailles d'image
 
-| Image | Taille |
-|---|---|
-| `python:3.12-slim` (multi-stage) | 222 Mo |
-| `python:3.12` (image complète) | 1642 Mo |
+- **`python:3.12-slim` (multi-stage)** — Taille : 222 Mo
+- **`python:3.12` (image complète)** — Taille : 1642 Mo
 
 ![docker images](docs/captures/j2-03-tailles-images.png)
 ### Tag et digest
@@ -104,11 +98,18 @@ Dépôt : https://github.com/YSO-DEV/vincitasks (compte `YSO-DEV` uniquement). L
 ![gitleaks sur l'historique](docs/captures/j3-01-gitleaks-historique.png)
 ![gitleaks en CI sur l'historique complet](docs/captures/j3-02-ci-gitleaks-echec.png)
 
-| Fichier et ligne | Règle gitleaks | Vrai secret ou faux positif ? | Justification |
-|---|---|---|---|
-| `app/config.py:10` (commit `b609be9`) | `generic-api-key` | **Vrai secret** | Clé secrète d'accès au stockage, entropie 5,13, affectée à `STORAGE_SECRET_ACCESS_KEY` : elle donnerait accès au stockage. |
-| `app/config.py:9` (commit `b609be9`) | `aws-access-token` | **Vrai secret** (valeur fictive du TP, traitée comme réelle) | Identifiant de clé d'accès au format `AKIA…`, associé à la clé secrète ci-dessus. Détecté par gitleaks 8.24.3 en CI ; la version locale 8.30.1 ne le signale plus (règle modifiée entre versions). |
-| `app/config.py:8` | *(aucune)* | **Vrai secret non détecté** (faux négatif gitleaks) | `SECRET_KEY` de Flask : valeur lisible, entropie trop faible pour les règles génériques. Trouvée seulement par Bandit. |
+- **`app/config.py:10` (commit `b609be9`)**
+  - Règle gitleaks : `generic-api-key`
+  - Vrai secret ou faux positif ? : **Vrai secret**
+  - Justification : Clé secrète d'accès au stockage, entropie 5,13, affectée à `STORAGE_SECRET_ACCESS_KEY` : elle donnerait accès au stockage.
+- **`app/config.py:9` (commit `b609be9`)**
+  - Règle gitleaks : `aws-access-token`
+  - Vrai secret ou faux positif ? : **Vrai secret** (valeur fictive du TP, traitée comme réelle)
+  - Justification : Identifiant de clé d'accès au format `AKIA…`, associé à la clé secrète ci-dessus. Détecté par gitleaks 8.24.3 en CI ; la version locale 8.30.1 ne le signale plus (règle modifiée entre versions).
+- **`app/config.py:8`**
+  - Règle gitleaks : *(aucune)*
+  - Vrai secret ou faux positif ? : **Vrai secret non détecté** (faux négatif gitleaks)
+  - Justification : `SECRET_KEY` de Flask : valeur lisible, entropie trop faible pour les règles génériques. Trouvée seulement par Bandit.
 
 Aucun faux positif n'est remonté (l'historique contient 30 commits, 71 Ko).
 
@@ -116,13 +117,11 @@ Aucun faux positif n'est remonté (l'historique contient 30 commits, 71 Ko).
 
 ![bandit avant correction](docs/captures/j3-03-bandit-avant.png)
 
-| Alerte | Fichier | Sévérité |
-|---|---|---|
-| B105 `hardcoded_password_string` (SECRET_KEY) | `app/config.py:8` | Low |
-| B105 `hardcoded_password_string` (STORAGE_SECRET_ACCESS_KEY) | `app/config.py:10` | Low |
-| B104 `hardcoded_bind_all_interfaces` | `wsgi.py:6` | Medium |
-| B608 `hardcoded_sql_expressions` | `app/routes.py:69` | Medium (confiance basse) |
-| B506 `yaml_load` | `app/routes.py:77` | Medium |
+- **B105 `hardcoded_password_string` (SECRET_KEY)** — Fichier : `app/config.py:8` ; Sévérité : Low
+- **B105 `hardcoded_password_string` (STORAGE_SECRET_ACCESS_KEY)** — Fichier : `app/config.py:10` ; Sévérité : Low
+- **B104 `hardcoded_bind_all_interfaces`** — Fichier : `wsgi.py:6` ; Sévérité : Medium
+- **B608 `hardcoded_sql_expressions`** — Fichier : `app/routes.py:69` ; Sévérité : Medium (confiance basse)
+- **B506 `yaml_load`** — Fichier : `app/routes.py:77` ; Sévérité : Medium
 
 **Les deux outils trouvent-ils les mêmes choses ? Non.** Ils ne cherchent pas la même chose :
 - gitleaks lit le **contenu** (expressions régulières propres à chaque fournisseur + entropie) et parcourt **tout l'historique Git**, y compris les commits où le secret n'est plus dans le code. Il a trouvé la clé secrète et l'identifiant AKIA, mais pas `SECRET_KEY`.
@@ -170,12 +169,10 @@ Dans `ci.yml`, `cd.yml`, `rollback.yml` et `security.yml` : `permissions: {}` au
 #### Étape 7 – `security.yml`
 Déclencheurs : push sur `main`, pull request vers `main`, `schedule` (`0 6 * * 1`), `workflow_dispatch`. Jobs en parallèle :
 
-| Job | Outil | Bloquant |
-|---|---|---|
-| `SAST (Semgrep)` | `semgrep scan --config p/python --config p/owasp-top-ten --sarif` puis `upload-sarif` | Non (rapport) |
-| `Bandit` | `bandit -r app wsgi.py --severity-level medium` | Oui |
-| `SCA (pip-audit + Trivy)` | `pip-audit -r requirements.txt` puis Trivy `fs` (HIGH, CRITICAL, `ignore-unfixed`, `exit-code 1`) | Oui |
-| `Image (Trivy + SBOM)` | `docker build`, SBOM CycloneDX archivé 90 jours, Trivy sur l'image (mêmes seuils) | Oui |
+- **`SAST (Semgrep)`** — Outil : `semgrep scan --config p/python --config p/owasp-top-ten --sarif` puis `upload-sarif` ; Bloquant : Non (rapport)
+- **`Bandit`** — Outil : `bandit -r app wsgi.py --severity-level medium` ; Bloquant : Oui
+- **`SCA (pip-audit + Trivy)`** — Outil : `pip-audit -r requirements.txt` puis Trivy `fs` (HIGH, CRITICAL, `ignore-unfixed`, `exit-code 1`) ; Bloquant : Oui
+- **`Image (Trivy + SBOM)`** — Outil : `docker build`, SBOM CycloneDX archivé 90 jours, Trivy sur l'image (mêmes seuils) ; Bloquant : Oui
 
 #### Étape 8 – Contrôles obligatoires et problèmes détectés
 Le ruleset de `main` exige maintenant 7 contrôles : `Lint (ruff)`, `Tests (Python 3.11)`, `Tests (Python 3.12)`, `Secrets (gitleaks)`, `Bandit`, `SCA (pip-audit + Trivy)` et `Image (Trivy + SBOM)` (liste de contournement vide) :
@@ -189,21 +186,58 @@ Le workflow lancé sur le code de l'époque **échoue** (Bandit, SCA et Image ro
 ![Trivy sur l'image](docs/captures/j3-07-ci-trivy-image.png)
 ![Code scanning](docs/captures/j3-08-code-scanning.png)
 
-| Outil | Règle ou CVE | Fichier | Sévérité |
-|---|---|---|---|
-| Bandit / Semgrep | B608 / `tainted-sql-string` (injection SQL) | `app/routes.py:69` | Medium / error |
-| Bandit / Semgrep | B506 / `avoid-pyyaml-load` (désérialisation, exécution de code) | `app/routes.py:77` | Medium (confiance haute) / error |
-| Bandit / Semgrep | B104 / `avoid_app_run_with_bad_host` (écoute sur 0.0.0.0) | `wsgi.py:6` | Medium / warning |
-| Semgrep | `dependabot-missing-cooldown` (×3) | `.github/dependabot.yml` | warning |
-| pip-audit | Flask 3.0.3 : PYSEC-2026-2151 (corrigé en 3.1.3) | `requirements.txt` | non fournie par pip-audit |
-| pip-audit | Werkzeug 3.0.3 : 7 avis (PYSEC-2026-1860, 2044, 2045, 2046, 2320, 3417, 4312), corrigés de 3.0.6 à 3.1.9 | `requirements.txt` | non fournie |
-| pip-audit | Jinja2 3.1.4 : PYSEC-2026-1471, 1472, 1475 (corrigés en 3.1.5 / 3.1.6) | `requirements.txt` | non fournie |
-| pip-audit | requests 2.31.0 : PYSEC-2026-1872, 1873, 2275 (corrigés de 2.32.0 à 2.33.0) | `requirements.txt` | non fournie |
-| Trivy (image) | CVE-2026-136270 (libc-bin) | image `python:3.12-slim` | HIGH |
-| Trivy (image) | CVE-2026-107494 et CVE-2026-124709 (libssl3t64, openssl, openssl-provider-legacy) | image | HIGH |
-| Trivy (image) | CVE-2026-124851 (libzstd1) | image | HIGH |
-| Trivy (image) | CVE-2026-150246 (login.defs, passwd) | image | HIGH |
-| gitleaks | `generic-api-key`, `aws-access-token` | `app/config.py` (historique) | secrets |
+- **Bandit / Semgrep**
+  - Règle ou CVE : B608 / `tainted-sql-string` (injection SQL)
+  - Fichier : `app/routes.py:69`
+  - Sévérité : Medium / error
+- **Bandit / Semgrep**
+  - Règle ou CVE : B506 / `avoid-pyyaml-load` (désérialisation, exécution de code)
+  - Fichier : `app/routes.py:77`
+  - Sévérité : Medium (confiance haute) / error
+- **Bandit / Semgrep**
+  - Règle ou CVE : B104 / `avoid_app_run_with_bad_host` (écoute sur 0.0.0.0)
+  - Fichier : `wsgi.py:6`
+  - Sévérité : Medium / warning
+- **Semgrep**
+  - Règle ou CVE : `dependabot-missing-cooldown` (×3)
+  - Fichier : `.github/dependabot.yml`
+  - Sévérité : warning
+- **pip-audit**
+  - Règle ou CVE : Flask 3.0.3 : PYSEC-2026-2151 (corrigé en 3.1.3)
+  - Fichier : `requirements.txt`
+  - Sévérité : non fournie par pip-audit
+- **pip-audit**
+  - Règle ou CVE : Werkzeug 3.0.3 : 7 avis (PYSEC-2026-1860, 2044, 2045, 2046, 2320, 3417, 4312), corrigés de 3.0.6 à 3.1.9
+  - Fichier : `requirements.txt`
+  - Sévérité : non fournie
+- **pip-audit**
+  - Règle ou CVE : Jinja2 3.1.4 : PYSEC-2026-1471, 1472, 1475 (corrigés en 3.1.5 / 3.1.6)
+  - Fichier : `requirements.txt`
+  - Sévérité : non fournie
+- **pip-audit**
+  - Règle ou CVE : requests 2.31.0 : PYSEC-2026-1872, 1873, 2275 (corrigés de 2.32.0 à 2.33.0)
+  - Fichier : `requirements.txt`
+  - Sévérité : non fournie
+- **Trivy (image)**
+  - Règle ou CVE : CVE-2026-136270 (libc-bin)
+  - Fichier : image `python:3.12-slim`
+  - Sévérité : HIGH
+- **Trivy (image)**
+  - Règle ou CVE : CVE-2026-107494 et CVE-2026-124709 (libssl3t64, openssl, openssl-provider-legacy)
+  - Fichier : image
+  - Sévérité : HIGH
+- **Trivy (image)**
+  - Règle ou CVE : CVE-2026-124851 (libzstd1)
+  - Fichier : image
+  - Sévérité : HIGH
+- **Trivy (image)**
+  - Règle ou CVE : CVE-2026-150246 (login.defs, passwd)
+  - Fichier : image
+  - Sévérité : HIGH
+- **gitleaks**
+  - Règle ou CVE : `generic-api-key`, `aws-access-token`
+  - Fichier : `app/config.py` (historique)
+  - Sévérité : secrets
 
 Bilan : 11 vulnérabilités HIGH (0 CRITICAL) dans l'image, 25 avis dans 4 paquets Python, 3 failles de code. **`debug=True` dans `wsgi.py` n'est détecté ni par Bandit (B201 exige un import `flask` dans le même fichier) ni par Semgrep** : seul le test de non-régression le couvre (voir le bonus : règle Semgrep personnalisée). Le scan Trivy `fs` n'a pas été exécuté lors de ce premier passage, car l'étape `pip-audit` avait déjà fait échouer le job ; il tourne désormais avec `if: always()`.
 
@@ -216,12 +250,10 @@ Méthode : les tests de `tests/test_security.py` ont été écrits d'abord et la
 
 ![pytest échoue](docs/captures/j3-09-pytest-echec.png)
 
-| Faille | Test de non-régression | Correction |
-|---|---|---|
-| Injection SQL (`?q=' OR '1'='1` renvoyait toutes les tâches) | `test_recherche_injection_sql_ne_renvoie_rien` (+ `test_recherche_normale_fonctionne`) | requête paramétrée `LIKE ?` |
-| Import YAML (`!!python/object/apply:os.system`) | `test_import_yaml_objet_python_refuse` (400, et aucune commande exécutée) ; `test_import_yaml_non_liste_refuse` ; `test_import_yaml_liste_valide` | `yaml.safe_load`, 400 si YAML invalide ou si ce n'est pas une liste de valeurs simples |
-| Serveur de développement (`debug=True`, `0.0.0.0`) | `test_serveur_dev_sans_debug`, `test_serveur_dev_pas_sur_toutes_les_interfaces` (analyse de `wsgi.py`) | `debug=False`, hôte `127.0.0.1` par défaut (variable `HOST`) |
-| Secrets en dur | `test_pas_de_secret_en_dur` | déjà corrigé à l'étape 3 (ce test passe dès le départ : il garde la non-régression) |
+- **Injection SQL (`?q=' OR '1'='1` renvoyait toutes les tâches)** — Test de non-régression : `test_recherche_injection_sql_ne_renvoie_rien` (+ `test_recherche_normale_fonctionne`) ; Correction : requête paramétrée `LIKE ?`
+- **Import YAML (`!!python/object/apply:os.system`)** — Test de non-régression : `test_import_yaml_objet_python_refuse` (400, et aucune commande exécutée) ; `test_import_yaml_non_liste_refuse` ; `test_import_yaml_liste_valide` ; Correction : `yaml.safe_load`, 400 si YAML invalide ou si ce n'est pas une liste de valeurs simples
+- **Serveur de développement (`debug=True`, `0.0.0.0`)** — Test de non-régression : `test_serveur_dev_sans_debug`, `test_serveur_dev_pas_sur_toutes_les_interfaces` (analyse de `wsgi.py`) ; Correction : `debug=False`, hôte `127.0.0.1` par défaut (variable `HOST`)
+- **Secrets en dur** — Test de non-régression : `test_pas_de_secret_en_dur` ; Correction : déjà corrigé à l'étape 3 (ce test passe dès le départ : il garde la non-régression)
 
 **Succès après correction (17 tests verts) :**
 
@@ -249,18 +281,56 @@ Tous les contrôles sont verts sur `main` et le déploiement en production a ét
 
 #### Étape 12 – Matrice de conformité PSSI
 
-| Règle | Contrôle automatisé | Où dans le pipeline | Preuve produite | Limite ou risque résiduel |
-|---|---|---|---|---|
-| R1 – aucun secret, révocation sous 24 h | gitleaks (CI + hook pre-commit), push protection | `security.yml` job `secrets` (historique complet sur `schedule`/`workflow_dispatch`, plage de commits sur PR/push) ; pre-commit local | journaux du job, SARIF, captures j3-01/02/04/16 | Les valeurs restent dans l'historique (masquées par `.gitleaksignore`, pas supprimées) ; la révocation sous 24 h est **manuelle** ; le hook local est contournable (`--no-verify`) ; faux négatif constaté sur `SECRET_KEY`. |
-| R2 – revue par une personne distincte + approbation tracée | ruleset (PR obligatoire, checks), environnement `production` avec relecteur requis | ruleset de `main` ; job `deploy-production` | historique des PR, approbation de déploiement avec commentaire | **Non respectée en travail individuel** : 0 revue exigée et l'auteur approuve son propre déploiement. Proposition : binôme, 1 revue obligatoire, `CODEOWNERS`, interdire l'auto-approbation. |
-| R3 – pas de vulnérabilité haute/critique corrigeable en production | pip-audit, Trivy `fs` et `image` (HIGH, CRITICAL, `ignore-unfixed`) | `security.yml` jobs `sca` et `image`, obligatoires | journaux, tableau de l'étape 8 | `ignore-unfixed` masque les failles sans correctif ; le déploiement (`cd.yml`) ne dépend pas de `security.yml` ; une CVE publiée après le scan n'est vue qu'au prochain passage (planifié le lundi). |
-| R4 – analyse de sécurité du code, moyenne ou plus bloquante | Bandit (bloquant) et Semgrep (rapport SARIF) | `security.yml` jobs `bandit` et `sast` | journaux, onglet Code scanning (j3-08, j3-19) | Semgrep n'est **pas bloquant** (demandé par le TP) : partiellement couvert. Ni Bandit ni Semgrep n'ont vu `debug=True`. Proposition : `semgrep --error` et règle personnalisée. |
-| R5 – image minimale, non-root, analysée avant publication | base `python:3.12-slim`, build multi-étapes, `USER 10001`, Trivy sur l'image | `Dockerfile` ; `security.yml` job `image` | `Dockerfile`, journaux Trivy, tailles (222 Mo contre 1,64 Go) | L'analyse tourne avant la fusion mais **ne conditionne pas la publication** de `cd.yml` ; l'image publiée n'est pas rescannée ; base non épinglée par digest. |
-| R6 – SBOM conservé pour chaque version | Trivy (CycloneDX) | `security.yml` job `image` | artefact `sbom-cyclonedx`, 90 jours (j3-18) | Produit à chaque passage mais **non rattaché à la release** : l'artefact expire après 90 jours. Proposition : le joindre à la release GitHub. |
-| R7 – moindre privilège, secrets dans un coffre | `permissions: {}` + droits par job, `persist-credentials: false`, actions épinglées par SHA, secrets d'environnement | les 4 workflows ; environnement `production` | fichiers `.github/workflows/*.yml`, liste des secrets | Les secrets GitHub ne sont pas un coffre dédié : **partiellement couvert**. Proposition : gestionnaire de secrets (Vault, cloud) avec OIDC. Les actions restent à tenir à jour (Dependabot). |
-| R8 – dérogations justifiées, validées par le RSSI, 30 jours | format documenté dans `.trivyignore` (expiration `exp:`) | `.trivyignore`, `.gitleaksignore` | fichiers et historique Git | Aucun contrôle automatique de la durée ni de la validation RSSI ; `.gitleaksignore` n'a pas de date d'expiration. Proposition : un script de CI qui échoue si une exception dépasse 30 jours. |
-| R9 – tests de sécurité dynamiques en recette | **aucun** | — | — | **Non couverte.** Proposition : scan OWASP ZAP (baseline) contre l'environnement de recette avant le job de production (prévu au jour 4). |
-| R10 – journaux et preuves conservés 90 jours | rétention des artefacts et journaux Actions (90 jours, vérifié par l'API) | paramètres du dépôt ; `upload-artifact` (`retention-days: 90`) | réponse de l'API (`days: 90`), artefacts | 90 jours est le maximum autorisé et ce n'est pas une garantie d'archivage (suppression possible par un administrateur). Proposition : exporter les preuves vers un stockage d'archive. |
+- **R1 – aucun secret, révocation sous 24 h**
+  - Contrôle automatisé : gitleaks (CI + hook pre-commit), push protection
+  - Où dans le pipeline : `security.yml` job `secrets` (historique complet sur `schedule`/`workflow_dispatch`, plage de commits sur PR/push) ; pre-commit local
+  - Preuve produite : journaux du job, SARIF, captures j3-01/02/04/16
+  - Limite ou risque résiduel : Les valeurs restent dans l'historique (masquées par `.gitleaksignore`, pas supprimées) ; la révocation sous 24 h est **manuelle** ; le hook local est contournable (`--no-verify`) ; faux négatif constaté sur `SECRET_KEY`.
+- **R2 – revue par une personne distincte + approbation tracée**
+  - Contrôle automatisé : ruleset (PR obligatoire, checks), environnement `production` avec relecteur requis
+  - Où dans le pipeline : ruleset de `main` ; job `deploy-production`
+  - Preuve produite : historique des PR, approbation de déploiement avec commentaire
+  - Limite ou risque résiduel : **Non respectée en travail individuel** : 0 revue exigée et l'auteur approuve son propre déploiement. Proposition : binôme, 1 revue obligatoire, `CODEOWNERS`, interdire l'auto-approbation.
+- **R3 – pas de vulnérabilité haute/critique corrigeable en production**
+  - Contrôle automatisé : pip-audit, Trivy `fs` et `image` (HIGH, CRITICAL, `ignore-unfixed`)
+  - Où dans le pipeline : `security.yml` jobs `sca` et `image`, obligatoires
+  - Preuve produite : journaux, tableau de l'étape 8
+  - Limite ou risque résiduel : `ignore-unfixed` masque les failles sans correctif ; le déploiement (`cd.yml`) ne dépend pas de `security.yml` ; une CVE publiée après le scan n'est vue qu'au prochain passage (planifié le lundi).
+- **R4 – analyse de sécurité du code, moyenne ou plus bloquante**
+  - Contrôle automatisé : Bandit (bloquant) et Semgrep (rapport SARIF)
+  - Où dans le pipeline : `security.yml` jobs `bandit` et `sast`
+  - Preuve produite : journaux, onglet Code scanning (j3-08, j3-19)
+  - Limite ou risque résiduel : Semgrep n'est **pas bloquant** (demandé par le TP) : partiellement couvert. Ni Bandit ni Semgrep n'ont vu `debug=True`. Proposition : `semgrep --error` et règle personnalisée.
+- **R5 – image minimale, non-root, analysée avant publication**
+  - Contrôle automatisé : base `python:3.12-slim`, build multi-étapes, `USER 10001`, Trivy sur l'image
+  - Où dans le pipeline : `Dockerfile` ; `security.yml` job `image`
+  - Preuve produite : `Dockerfile`, journaux Trivy, tailles (222 Mo contre 1,64 Go)
+  - Limite ou risque résiduel : L'analyse tourne avant la fusion mais **ne conditionne pas la publication** de `cd.yml` ; l'image publiée n'est pas rescannée ; base non épinglée par digest.
+- **R6 – SBOM conservé pour chaque version**
+  - Contrôle automatisé : Trivy (CycloneDX)
+  - Où dans le pipeline : `security.yml` job `image`
+  - Preuve produite : artefact `sbom-cyclonedx`, 90 jours (j3-18)
+  - Limite ou risque résiduel : Produit à chaque passage mais **non rattaché à la release** : l'artefact expire après 90 jours. Proposition : le joindre à la release GitHub.
+- **R7 – moindre privilège, secrets dans un coffre**
+  - Contrôle automatisé : `permissions: {}` + droits par job, `persist-credentials: false`, actions épinglées par SHA, secrets d'environnement
+  - Où dans le pipeline : les 4 workflows ; environnement `production`
+  - Preuve produite : fichiers `.github/workflows/*.yml`, liste des secrets
+  - Limite ou risque résiduel : Les secrets GitHub ne sont pas un coffre dédié : **partiellement couvert**. Proposition : gestionnaire de secrets (Vault, cloud) avec OIDC. Les actions restent à tenir à jour (Dependabot).
+- **R8 – dérogations justifiées, validées par le RSSI, 30 jours**
+  - Contrôle automatisé : format documenté dans `.trivyignore` (expiration `exp:`)
+  - Où dans le pipeline : `.trivyignore`, `.gitleaksignore`
+  - Preuve produite : fichiers et historique Git
+  - Limite ou risque résiduel : Aucun contrôle automatique de la durée ni de la validation RSSI ; `.gitleaksignore` n'a pas de date d'expiration. Proposition : un script de CI qui échoue si une exception dépasse 30 jours.
+- **R9 – tests de sécurité dynamiques en recette**
+  - Contrôle automatisé : **aucun**
+  - Où dans le pipeline : —
+  - Preuve produite : —
+  - Limite ou risque résiduel : **Non couverte.** Proposition : scan OWASP ZAP (baseline) contre l'environnement de recette avant le job de production (prévu au jour 4).
+- **R10 – journaux et preuves conservés 90 jours**
+  - Contrôle automatisé : rétention des artefacts et journaux Actions (90 jours, vérifié par l'API)
+  - Où dans le pipeline : paramètres du dépôt ; `upload-artifact` (`retention-days: 90`)
+  - Preuve produite : réponse de l'API (`days: 90`), artefacts
+  - Limite ou risque résiduel : 90 jours est le maximum autorisé et ce n'est pas une garantie d'archivage (suppression possible par un administrateur). Proposition : exporter les preuves vers un stockage d'archive.
 
 #### Bonus
 Non réalisés (CodeQL, signature cosign, règle Semgrep personnalisée) ; la règle personnalisée interdisant `debug=True` est la suite logique du constat sur Bandit et Semgrep.
